@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spreadsheet Lite</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Spreadsheet Lite</h1>
+    <span id="status" role="status"></span>
+    <button id="clear" type="button">Clear sheet</button>
+  </header>
+  <div class="bar">
+    <input id="name-box" aria-label="Go to cell" autocomplete="off" spellcheck="false">
+    <input id="formula" aria-label="Cell contents" autocomplete="off" spellcheck="false">
+  </div>
+  <main><table id="grid" aria-label="Spreadsheet"></table></main>
+  <script src="sheet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
