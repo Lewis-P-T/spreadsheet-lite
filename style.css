@@ -80,6 +80,8 @@ td {
 }
 
 td.number { text-align: right; font-variant-numeric: tabular-nums; }
+td.bool { text-align: center; }
+td.error { color: #b3261e; text-align: center; }
 td.active { outline: 2px solid var(--accent); outline-offset: -2px; }
 td:has(.editor) { padding: 0; }
 

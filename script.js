@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  const { Sheet, colName, toRef, parseRef, MAX_LENGTH } = window.SheetModel;
+  const { Sheet, colName, toRef, parseRef, MAX_LENGTH, CellError } = window.SheetModel;
+  const { formatValue } = window.Formula;
   const STORAGE_KEY = 'spreadsheet-lite';
 
   const table = document.getElementById('grid');
@@ -13,6 +14,7 @@
   const cellEls = new Map();
   let active = { row: 0, col: 0 };
   let editor = null; // in-cell <input> while editing
+  let showingError = false; // status bar currently explains an error cell
 
   function load() {
     try {
@@ -63,8 +65,23 @@
   function renderCell(ref) {
     const td = cellEls.get(ref);
     const value = sheet.getValue(ref);
-    td.textContent = String(value);
+    const isError = value instanceof CellError;
+    td.textContent = formatValue(value);
     td.classList.toggle('number', typeof value === 'number');
+    td.classList.toggle('bool', typeof value === 'boolean');
+    td.classList.toggle('error', isError);
+    td.title = isError ? value.code + ': ' + value.detail : '';
+  }
+
+  function explainActive() {
+    const value = sheet.getValue(activeRef());
+    if (value instanceof CellError) {
+      status.textContent = activeRef() + ' ' + value.code + ': ' + value.detail;
+      showingError = true;
+    } else if (showingError) {
+      status.textContent = '';
+      showingError = false;
+    }
   }
 
   function select(row, col, focus = true) {
@@ -79,6 +96,7 @@
     td.tabIndex = 0;
     nameBox.value = activeRef();
     formula.value = sheet.getRaw(activeRef());
+    explainActive();
     if (focus) {
       td.focus({ preventScroll: true });
       td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -86,9 +104,14 @@
   }
 
   function commit(ref, raw) {
-    if (sheet.setRaw(ref, raw)) save();
+    const changed = sheet.setRaw(ref, raw);
+    if (changed.length) save();
     renderCell(ref);
-    if (ref === activeRef()) formula.value = sheet.getRaw(ref);
+    for (const r of changed) if (cellEls.has(r)) renderCell(r);
+    if (ref === activeRef()) {
+      formula.value = sheet.getRaw(ref);
+      explainActive();
+    }
   }
 
   function startEdit(initial) {
@@ -205,10 +228,9 @@
 
   document.getElementById('clear').addEventListener('click', () => {
     if (!sheet.cells.size || !confirm('Clear every cell in this sheet?')) return;
-    for (const ref of [...sheet.cells.keys()]) {
-      sheet.setRaw(ref, '');
-      renderCell(ref);
-    }
+    const refs = [...sheet.cells.keys()];
+    sheet.setMany(refs.map((ref) => [ref, '']));
+    refs.forEach(renderCell);
     save();
     select(0, 0);
   });

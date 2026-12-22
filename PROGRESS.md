@@ -1,8 +1,8 @@
 # Spreadsheet Lite — Build Progress
 
 - [x] 1. Skeleton: 26x50 grid, cell selection, in-cell + formula-bar editing, keyboard navigation, localStorage persistence
-- [ ] 2. Formula engine: tokenizer + recursive-descent parser for numbers, strings, operators, cell refs and comparison
-- [ ] 3. Dependency graph: topological recalculation of only affected cells, circular-reference detection, error values
+- [x] 2. Formula engine: tokenizer + recursive-descent parser for numbers, strings, operators, cell refs and comparison
+- [x] 3. Dependency graph: topological recalculation of only affected cells, circular-reference detection, error values
 - [ ] 4. Ranges and functions: SUM, AVERAGE, MIN, MAX, COUNT, IF, ROUND, CONCAT, plus autocomplete in the formula bar
 - [ ] 5. Range selection (mouse + shift), copy/cut/paste with relative/absolute refs, fill down/right
 - [ ] 6. Undo/redo history, insert/delete rows and columns with formula rewriting
